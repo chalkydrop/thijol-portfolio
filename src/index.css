@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #111111;
+  background: #f2f2ee;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+* { box-sizing: border-box; }
+
+.display-font { font-family: 'Space Grotesk', sans-serif; }
+.section-grid { background-image: linear-gradient(to right, rgba(17,17,17,.07) 1px, transparent 1px); background-size: 25% 100%; }
+.reveal-line { height: 1px; background: currentColor; opacity: .25; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lift { transition: transform .3s ease, background-color .3s ease; }
+  .lift:hover { transform: translateY(-4px); }
+}
