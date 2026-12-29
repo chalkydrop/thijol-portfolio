@@ -1,690 +1,103 @@
-
-import { useState } from 'react'
-
-const navItems = [
-  ['01', 'Home', '#home'],
-  ['02', 'About', '#about'],
-  ['03', 'Works', '#works'],
-  ['04', 'Experience', '#experience'],
-  ['05', 'Skills', '#skills'],
-  ['06', 'Contact', '#contact'],
-]
+import { useEffect, useState } from 'react'
 
 const projects = [
-  {
-    number: '01',
-    title: 'Career Insight',
-    type: 'JAVA / FULL-STACK WEB PLATFORM',
-    description:
-      'A career guidance platform recommending career paths based on student interests and skill profiles, with user management, recommendations and database operations.',
-    stack: ['Java', 'MySQL', 'Full Stack'],
-  },
-  {
-    number: '02',
-    title: 'Code Clash',
-    type: 'GAMIFIED PROGRAMMING PLATFORM',
-    description:
-      'Clash-of-Clans-inspired learning platform that maps programming curriculum to a village-upgrade progression system with real-time features using WebSockets and Redis.',
-    stack: ['WebSockets', 'Redis', 'Gamification'],
-  },
-  {
-    number: '03',
-    title: 'Memory Map',
-    type: 'KNOWLEDGE GRAPH / WEB APP',
-    description:
-      'A concept-mapping tool that converts study material into structured, interconnected knowledge maps for organizing ideas and relationships.',
-    stack: ['React', 'Knowledge Graph', 'UI Design'],
-  },
-  {
-    number: '04',
-    title: 'Global Climate Clock',
-    type: 'DATA VISUALIZATION / CLIMATE TECH',
-    description:
-      'An interactive dashboard displaying climate indicators such as CO₂, temperature and sea level through a live animated clock interface.',
-    stack: ['Dashboard', 'Data Visualization', 'Animation'],
-  },
+  { name:'DocuMind AI', category:'Generative AI / RAG', desc:'Document question-answering application using embeddings, semantic retrieval and retrieval-augmented generation.', stack:'Python · Streamlit · RAG', repo:'https://github.com/chalkydrop/Documind-AI', status:'Built project' },
+  { name:'CodePulse', category:'Developer Productivity', desc:'VS Code extension concept that analyzes coding-struggle signals and presents a coding-struggle score.', stack:'VS Code Extension · JavaScript', repo:'https://github.com/chalkydrop/CodePulse', status:'Repository' },
+  { name:'SkillGap AI', category:'AI / Career Tools', desc:'Resume and job-description skill-gap concept designed to identify missing skills and suggest a learning roadmap.', stack:'AI · Resume Analysis', repo:'https://github.com/chalkydrop/SkillGap', status:'Repository' },
+  { name:'EarthPulse', category:'Climate Tech', desc:'Climate-awareness website presenting global and India-focused climate information, causes and solutions.', stack:'Web Development · Climate Data', repo:'https://github.com/chalkydrop/earthpulse', status:'Published project' },
+  { name:'EarthPulse Map', category:'Climate Visualization', desc:'Geographic companion experience for exploring climate information through maps.', stack:'Web Mapping · Visualization', repo:'https://github.com/chalkydrop/earthpulse-map', status:'Repository' },
+  { name:'Memory Map', category:'Learning Tools', desc:'Interactive concept-mapping experience for organizing ideas from study materials into connected visual notes.', stack:'React · JavaScript', repo:'https://github.com/chalkydrop/MemoryMap', status:'Repository' },
+  { name:'Notification Diet', category:'Digital Wellbeing', desc:'Digital-wellbeing concept focused on notification habits and reducing distractions.', stack:'Web Development · Dashboard', repo:'https://github.com/chalkydrop/NotificationDiet', status:'Repository' },
+  { name:'RoutineDNA', category:'Productivity', desc:'Personal routine and habit-related project.', stack:'Web Development', repo:'https://github.com/chalkydrop/RoutineDNA', status:'Repository' },
+  { name:'Career Insight', category:'Java / Full Stack', desc:'Student career-guidance platform recommending paths from student profiles. Contribution: backend user management, recommendations and database operations.', stack:'Java · MySQL', repo:'', status:'Academic project' },
+  { name:'CodeClash', category:'Learning / Full Stack', desc:'Gamified programming-learning platform in development, linking curriculum progress with village upgrades and real-time features.', stack:'Java · Spring Boot · React · PostgreSQL · WebSockets · Redis', repo:'', status:'In development' },
+  { name:'Global Climate Clock', category:'Climate Tech', desc:'Animated dashboard concept presenting climate indicators in an accessible clock-style interface.', stack:'Dashboard · Data Visualization', repo:'', status:'Project work' },
+  { name:'AquaShade', category:'Innovation', desc:'Innovation project showcased at MEGNAZ 2K26, receiving project and pitch competition recognition.', stack:'Prototype · Innovation', repo:'', status:'Competition project' }
 ]
 
-const skills = {
-  Development: [
-    'Java',
-    'JavaScript',
-    'Spring Boot',
-    'REST APIs',
-    'React.js',
-    'HTML5',
-    'CSS3',
-  ],
-  Data: [
-    'MySQL',
-    'SQL Queries',
-    'Database Design',
-    'C',
-    'C++',
-  ],
-  Tools: [
-    'GitHub',
-    'IntelliJ IDEA',
-    'VS Code',
-    'Maven',
-    'OOP',
-    'DSA',
-  ],
+const experience = [
+  ['2026','ACTE Technologies, Velachery, Chennai','Java Full Stack Developer Trainee / Intern','Training and practical work with Java, Spring Boot, React.js, MySQL and REST APIs. Used Postman for API testing.'],
+  ['2025','Brassy Academy & Consulting','Data Science Intern','Worked with data science concepts and a movie recommendation mini-project.'],
+  ['2025','AK Infopark','Business Analytics Intern','Gained exposure to business analytics and data-informed problem solving.']
+]
+
+const skillGroups = {
+  'Programming':['Java','Python','JavaScript','C','C++'],
+  'Frontend':['React.js','HTML5','CSS3','Responsive UI'],
+  'Backend':['Spring Boot','REST APIs','Java OOP'],
+  'Data & Tools':['MySQL','SQL','Git','GitHub','Maven','IntelliJ IDEA','VS Code','Postman'],
+  'Practices':['Data Structures & Algorithms','Agile fundamentals','Manual / Functional Testing']
+}
+
+const pages = [['home','Home','01'],['about','About','02'],['projects','Projects','03'],['experience','Experience','04'],['skills','Skills','05'],['recognition','Recognition','06'],['contact','Contact','07']]
+const line = 'border-black/15 dark:border-white/15'
+const muted = 'text-zinc-500 dark:text-zinc-400'
+const button = 'inline-flex items-center rounded-full border border-black/20 px-5 py-3 text-[10px] font-semibold uppercase tracking-widest transition hover:bg-black hover:text-white dark:border-white/20 dark:hover:bg-white dark:hover:text-black'
+
+function ProjectCard({p,i}) {
+  return <article className="group flex min-h-[270px] flex-col justify-between border border-black/15 bg-white p-6 transition hover:-translate-y-1 dark:border-white/15 dark:bg-[#202020]">
+    <div><div className="flex justify-between text-[10px] text-zinc-500"><span>{String(i+1).padStart(2,'0')}</span><span>{p.status}</span></div><p className="mt-8 text-[9px] uppercase tracking-widest text-zinc-500">{p.category}</p><h3 className="mt-3 font-display text-3xl font-semibold tracking-tight">{p.name}</h3><p className="mt-4 text-sm leading-7 text-zinc-500 dark:text-zinc-400">{p.desc}</p></div>
+    <div className="mt-7 flex flex-wrap items-center justify-between gap-3"><span className="text-[9px] uppercase tracking-wider text-zinc-500">{p.stack}</span>{p.repo ? <a href={p.repo} target="_blank" rel="noreferrer" className="text-[10px] font-semibold uppercase underline underline-offset-4">GitHub ↗</a> : <span className="text-[9px] text-zinc-500">Repository link to be added</span>}</div>
+  </article>
 }
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [dark, setDark] = useState(false)
-
-  const theme = dark
-    ? 'bg-[#171717] text-[#f4f4ef]'
-    : 'bg-[#f2f2ee] text-[#111111]'
-
-  const panel = dark ? 'bg-[#242424]' : 'bg-white'
-  const muted = dark ? 'text-neutral-400' : 'text-neutral-500'
-  const border = dark ? 'border-white/15' : 'border-black/15'
-
-  return (
-    <main
-      className={`min-h-screen ${theme} transition-colors duration-500`}
-    >
-      {/* DESKTOP SIDEBAR */}
-      <aside
-        className={`fixed left-0 top-0 z-40 hidden h-screen w-[270px] flex-col justify-between border-r ${border} p-8 lg:flex`}
-      >
-        <div>
-          <a
-            href="#home"
-            className="display-font text-3xl font-bold tracking-[-0.08em]"
-          >
-            TM<span className="text-neutral-400">.</span>
-          </a>
-
-          <p
-            className={`mt-2 text-[10px] uppercase tracking-[0.24em] ${muted}`}
-          >
-            Personal Portfolio
-          </p>
-        </div>
-
-        <nav className="space-y-5">
-          {navItems.map(([number, label, href]) => (
-            <a
-              key={number}
-              href={href}
-              className={`group flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em] ${muted} hover:text-current`}
-            >
-              <span>{label}</span>
-              <span className="opacity-50 transition group-hover:opacity-100">
-                {number}
-              </span>
-            </a>
-          ))}
-        </nav>
-
-        <div className="space-y-4 text-[10px] uppercase tracking-[0.16em]">
-          <a
-            className={`block ${muted} hover:text-current`}
-            href="https://github.com/chalkydrop"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub ↗
-          </a>
-
-          <a
-            className={`block ${muted} hover:text-current`}
-            href="https://www.linkedin.com/in/thijol-meri-m-26142630a"
-            target="_blank"
-            rel="noreferrer"
-          >
-            LinkedIn ↗
-          </a>
-
-          <button
-            onClick={() => setDark(!dark)}
-            className={`rounded-full border ${border} px-4 py-2 text-[10px] hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black`}
-          >
-            {dark ? 'Light mode ◐' : 'Dark mode ◑'}
-          </button>
-        </div>
-      </aside>
-
-      {/* MOBILE HEADER */}
-      <header
-        className={`sticky top-0 z-30 flex items-center justify-between border-b ${border} px-5 py-4 backdrop-blur lg:hidden ${
-          dark ? 'bg-[#171717]/90' : 'bg-[#f2f2ee]/90'
-        }`}
-      >
-        <a
-          href="#home"
-          className="display-font text-2xl font-bold tracking-[-0.08em]"
-        >
-          TM.
-        </a>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setDark(!dark)}
-            className={`rounded-full border ${border} px-3 py-2 text-xs`}
-          >
-            {dark ? '☼' : '◐'}
-          </button>
-
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="text-sm font-semibold uppercase tracking-widest"
-          >
-            {menuOpen ? 'Close' : 'Menu'}
-          </button>
-        </div>
-      </header>
-
-      {/* MOBILE MENU */}
-      {menuOpen && (
-        <div
-          className={`fixed inset-x-0 top-[65px] z-20 border-b ${border} ${panel} p-6 lg:hidden`}
-        >
-          <nav className="space-y-5">
-            {navItems.map(([number, label, href]) => (
-              <a
-                key={number}
-                href={href}
-                onClick={() => setMenuOpen(false)}
-                className="flex justify-between text-sm font-semibold uppercase tracking-widest"
-              >
-                {label}
-                <span className={muted}>{number}</span>
-              </a>
-            ))}
-          </nav>
-        </div>
-      )}
-
-      {/* MAIN CONTENT */}
-      <div className="lg:ml-[270px]">
-
-        {/* HERO SECTION */}
-        <section
-          id="home"
-          className="section-grid relative min-h-[calc(100vh-65px)] overflow-hidden px-6 py-12 sm:px-10 lg:min-h-screen lg:px-16 lg:py-14"
-        >
-          {/* TOP LABEL */}
-          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.2em]">
-            <span>Thijol Meri M / 00</span>
-            <span className={muted}>
-              Open to Global Opportunities
-            </span>
-          </div>
-
-          {/* NAME + PROFILE PHOTO */}
-          <div className="grid items-center gap-12 pt-20 lg:grid-cols-[1fr_0.65fr] lg:pt-24">
-
-            {/* NAME SECTION */}
-            <div>
-              <p
-                className={`mb-5 text-xs font-semibold uppercase tracking-[0.25em] ${muted}`}
-              >
-                Java Full Stack Developer
-              </p>
-
-              <h1 className="display-font text-[clamp(4.5rem,11vw,10rem)] font-semibold leading-[0.78] tracking-[-0.095em]">
-                THIJOL
-                <br />
-                <span className={muted}>MERI. M</span>
-              </h1>
-
-              <div className="mt-10 flex flex-wrap gap-3">
-                <a
-                  href="#works"
-                  className={`rounded-full border ${border} px-5 py-3 text-xs font-semibold uppercase tracking-widest transition hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black`}
-                >
-                  Explore Work ↗
-                </a>
-
-                <a
-                  href="#contact"
-                  className={`rounded-full border ${border} px-5 py-3 text-xs font-semibold uppercase tracking-widest ${muted} transition hover:text-current`}
-                >
-                  Contact Me
-                </a>
-              </div>
-            </div>
-
-            {/* PROFILE PHOTO SECTION */}
-            <div className="flex justify-center lg:justify-end">
-
-              {/* DESIGNED SQUARE FRAME */}
-              <div className="profile-frame relative h-[280px] w-[280px] sm:h-[350px] sm:w-[350px] lg:h-[390px] lg:w-[390px]">
-
-                {/* OUTER FRAME */}
-                <div
-                  className={`absolute -inset-3 border ${border}`}
-                ></div>
-
-                {/* TOP LEFT CORNER */}
-                <span
-                  className={`absolute -left-5 -top-5 h-10 w-10 border-l-2 border-t-2 ${
-                    dark ? 'border-white' : 'border-black'
-                  }`}
-                ></span>
-
-                {/* TOP RIGHT CORNER */}
-                <span
-                  className={`absolute -right-5 -top-5 h-10 w-10 border-r-2 border-t-2 ${
-                    dark ? 'border-white' : 'border-black'
-                  }`}
-                ></span>
-
-                {/* BOTTOM LEFT CORNER */}
-                <span
-                  className={`absolute -bottom-5 -left-5 h-10 w-10 border-b-2 border-l-2 ${
-                    dark ? 'border-white' : 'border-black'
-                  }`}
-                ></span>
-
-                {/* BOTTOM RIGHT CORNER */}
-                <span
-                  className={`absolute -bottom-5 -right-5 h-10 w-10 border-b-2 border-r-2 ${
-                    dark ? 'border-white' : 'border-black'
-                  }`}
-                ></span>
-
-                {/* IMAGE */}
-                <div
-                  className={`relative h-full w-full overflow-hidden border-4 ${
-                    dark
-                      ? 'border-[#f4f4ef]'
-                      : 'border-[#1a1a1a]'
-                  } bg-neutral-200`}
-                >
-                  <img
-                    src="/images/profile.jpg"
-                    alt="Thijol Meri M"
-                    className="h-full w-full object-cover grayscale transition duration-700 hover:scale-105"
-                  />
-
-                  {/* IMAGE OVERLAY */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-                </div>
-
-                {/* IMAGE LABEL */}
-                <div
-                  className={`absolute -bottom-10 right-0 text-[9px] font-semibold uppercase tracking-[0.2em] ${muted}`}
-                >
-                  Portrait / 01
-                </div>
-
-                {/* SIDE LABEL */}
-                <div
-                  className={`absolute -left-14 top-1/2 hidden -translate-y-1/2 -rotate-90 text-[9px] font-semibold uppercase tracking-[0.25em] sm:block ${muted}`}
-                >
-                  Creative Developer
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* DESCRIPTION + ABOUT CARD */}
-          <div className="mt-24 grid items-end gap-10 lg:grid-cols-[1fr_0.8fr]">
-
-            {/* DESCRIPTION */}
-            <div>
-              <p className={`max-w-sm text-xs leading-6 ${muted}`}>
-                A creative space where ideas evolve, code comes to life,
-                and innovation shapes my journey.
-              </p>
-            </div>
-
-            {/* ABOUT CARD */}
-            <div
-              className={`relative max-w-md justify-self-end ${
-                dark
-                  ? 'bg-[#f4f4ef] text-black'
-                  : 'bg-[#1a1a1a] text-white'
-              } p-6 sm:p-8`}
-            >
-              <div className="flex items-start justify-between gap-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-60">
-                  About / 01
-                </p>
-
-                <span className="text-xl">↗</span>
-              </div>
-
-              <h2 className="display-font mt-10 text-3xl font-semibold leading-tight tracking-[-0.06em]">
-                Mind for Innovation.
-                <br />
-                A Passion for Development.
-              </h2>
-
-              <p className="mt-6 text-sm leading-7 opacity-70">
-                B.Tech Artificial Intelligence & Data Science student
-                with a foundation in Java, Spring Boot, REST APIs,
-                and full-stack development.
-              </p>
-
-              <div className="mt-8 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-widest opacity-60">
-                <span>Scroll to explore</span>
-                <span>↓</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ABOUT SECTION */}
-        <section
-          id="about"
-          className="border-t border-current/15 px-6 py-24 sm:px-10 lg:px-16"
-        >
-          <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr]">
-            <div>
-              <p
-                className={`text-xs font-semibold uppercase tracking-[0.2em] ${muted}`}
-              >
-                01 / About me
-              </p>
-            </div>
-
-            <div>
-              <h2 className="display-font max-w-3xl text-4xl font-semibold leading-tight tracking-[-0.07em] sm:text-6xl">
-                Curious by nature. Building through practice.
-              </h2>
-
-              <p
-                className={`mt-8 max-w-2xl text-base leading-8 ${muted}`}
-              >
-                I'm a B.Tech student in Artificial Intelligence &
-                Data Science at Arunachala College of Engineering
-                for Women. I am focused on Java Full Stack Development
-                and enjoy creating practical software solutions through
-                AI, backend engineering, frontend development and
-                database design.
-              </p>
-
-              <div className="mt-10 grid gap-5 sm:grid-cols-2">
-                <div className={`border-t ${border} pt-4`}>
-                  <p className="text-3xl font-semibold">8.78</p>
-                  <p
-                    className={`mt-1 text-xs uppercase tracking-widest ${muted}`}
-                  >
-                    CGPA / 10
-                  </p>
-                </div>
-
-                <div className={`border-t ${border} pt-4`}>
-                  <p className="text-3xl font-semibold">2027</p>
-                  <p
-                    className={`mt-1 text-xs uppercase tracking-widest ${muted}`}
-                  >
-                    Graduation target
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* WORKS SECTION */}
-        <section
-          id="works"
-          className={`${
-            dark ? 'bg-[#242424]' : 'bg-[#1a1a1a]'
-          } px-6 py-24 text-white sm:px-10 lg:px-16`}
-        >
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                02 / Selected works
-              </p>
-
-              <h2 className="display-font mt-5 text-5xl font-semibold tracking-[-0.08em] sm:text-7xl">
-                Ideas into
-                <br />
-                reality.
-              </h2>
-            </div>
-
-            <span className="text-3xl">↘</span>
-          </div>
-
-          <div className="mt-16 space-y-4">
-            {projects.map((project) => (
-              <article
-                key={project.number}
-                className="lift border-t border-white/20 py-7"
-              >
-                <div className="grid gap-5 lg:grid-cols-[80px_1fr_1fr] lg:items-start">
-                  <span className="text-xs text-neutral-500">
-                    {project.number}
-                  </span>
-
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                      {project.type}
-                    </p>
-
-                    <h3 className="display-font mt-3 text-3xl font-semibold tracking-[-0.06em] sm:text-4xl">
-                      {project.title}
-                    </h3>
-                  </div>
-
-                  <div>
-                    <p className="text-sm leading-7 text-neutral-300">
-                      {project.description}
-                    </p>
-
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {project.stack.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-full border border-white/20 px-3 py-1 text-[10px] uppercase tracking-wider text-neutral-300"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* EXPERIENCE SECTION */}
-        <section
-          id="experience"
-          className="px-6 py-24 sm:px-10 lg:px-16"
-        >
-          <p
-            className={`text-xs font-semibold uppercase tracking-[0.2em] ${muted}`}
-          >
-            03 / Experience
-          </p>
-
-          <h2 className="display-font mt-5 text-5xl font-semibold tracking-[-0.08em] sm:text-7xl">
-            The journey
-            <br />
-            so far.
-          </h2>
-
-          <div className="mt-16 space-y-8">
-            {[
-              [
-                '2026',
-                'ACTE Technologies',
-                'Java Full Stack Developer Intern',
-                'Worked with Java, Spring Boot, React.js, MySQL, REST APIs, Git/GitHub, debugging and deployment across the SDLC.',
-              ],
-              [
-                '2025',
-                'Brassy Academy & Consulting',
-                'Data Science Intern',
-                'Developed and tested Python-based software modules and data pipelines.',
-              ],
-              [
-                '2025',
-                'AK Infopark',
-                'Business Analytics Intern',
-                'Supported business solution development and data-driven decision-making.',
-              ],
-            ].map(([year, company, role, description]) => (
-              <div
-                key={company}
-                className={`grid gap-3 border-t ${border} pt-5 lg:grid-cols-[100px_1fr_1fr]`}
-              >
-                <span className={`text-sm ${muted}`}>{year}</span>
-
-                <div>
-                  <h3 className="font-semibold">{company}</h3>
-
-                  <p
-                    className={`mt-1 text-xs uppercase tracking-widest ${muted}`}
-                  >
-                    {role}
-                  </p>
-                </div>
-
-                <p className={`text-sm leading-7 ${muted}`}>
-                  {description}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* ACHIEVEMENTS */}
-          <div className="mt-20">
-            <p
-              className={`text-xs font-semibold uppercase tracking-[0.2em] ${muted}`}
-            >
-              Achievements
-            </p>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className={`border ${border} p-5`}>
-                <p className="display-font text-4xl">01</p>
-
-                <p className="mt-3 font-semibold">
-                  Pitch Fest Winner
-                </p>
-
-                <p className={`mt-1 text-xs ${muted}`}>
-                  Thiran 2K25
-                </p>
-              </div>
-
-              <div className={`border ${border} p-5`}>
-                <p className="display-font text-4xl">01</p>
-
-                <p className="mt-3 font-semibold">
-                  WITS Hackathon Winner
-                </p>
-
-                <p className={`mt-1 text-xs ${muted}`}>
-                  2025
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SKILLS SECTION */}
-        <section
-          id="skills"
-          className={`${
-            dark
-              ? 'bg-[#f4f4ef] text-black'
-              : 'bg-white text-black'
-          } px-6 py-24 sm:px-10 lg:px-16`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">
-            04 / Expertise
-          </p>
-
-          <h2 className="display-font mt-5 text-5xl font-semibold tracking-[-0.08em] sm:text-7xl">
-            Tools I
-            <br />
-            work with.
-          </h2>
-
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {Object.entries(skills).map(([category, items]) => (
-              <div key={category}>
-                <h3 className="border-b border-black/15 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                  {category}
-                </h3>
-
-                <ul className="mt-5 space-y-3">
-                  {items.map((skill) => (
-                    <li
-                      key={skill}
-                      className="display-font text-xl tracking-[-0.04em]"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* CONTACT SECTION */}
-        <section
-          id="contact"
-          className="px-6 py-24 sm:px-10 lg:px-16"
-        >
-          <p
-            className={`text-xs font-semibold uppercase tracking-[0.2em] ${muted}`}
-          >
-            05 / Contact
-          </p>
-
-          <h2 className="display-font mt-5 max-w-4xl text-5xl font-semibold leading-[0.95] tracking-[-0.08em] sm:text-8xl">
-            Let's build
-            <br />
-            something.
-          </h2>
-
-          <p className={`mt-8 max-w-lg text-sm leading-7 ${muted}`}>
-            Excited to connect, collaborate, and contribute to meaningful
-            projects while growing as a Java Full Stack Developer. If you
-            have an idea, an opportunity, or a project in mind, I'd love
-            to work with you and turn possibilities into reality.
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <a
-              href="mailto:mthijolsheril@gmail.com"
-              className={`rounded-full border ${border} px-5 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black`}
-            >
-              Email Me ↗
-            </a>
-
-            <a
-              href="https://www.linkedin.com/in/thijol-meri-m-26142630a"
-              target="_blank"
-              rel="noreferrer"
-              className={`rounded-full border ${border} px-5 py-3 text-xs font-semibold uppercase tracking-widest ${muted}`}
-            >
-              LinkedIn ↗
-            </a>
-          </div>
-
-          {/* FOOTER */}
-          <footer
-            className={`mt-24 flex flex-col justify-between gap-4 border-t ${border} pt-5 text-[10px] uppercase tracking-[0.16em] sm:flex-row`}
-          >
-            <span>
-              © {new Date().getFullYear()} Thijol Meri M
-            </span>
-
-            <span>Built with React + Vite</span>
-          </footer>
-        </section>
-      </div>
-    </main>
-  )
+  const [page,setPage] = useState(window.location.hash.slice(1) || 'home')
+  const [dark,setDark] = useState(false)
+  const [menu,setMenu] = useState(false)
+  const [chat,setChat] = useState(false)
+  const [messages,setMessages] = useState([{role:'assistant',content:'Hello! I’m Thijol’s portfolio assistant. Ask me about her education, skills, experience, projects, patents or achievements.'}])
+  const [question,setQuestion] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+
+  useEffect(() => {
+    const sync = () => { const p = window.location.hash.slice(1); setPage(pages.some(x=>x[0]===p)?p:'home'); setMenu(false) }
+    window.addEventListener('hashchange',sync)
+    return () => window.removeEventListener('hashchange',sync)
+  },[])
+
+  async function ask(q) {
+    const value = q || question
+    if (!value.trim() || busy) return
+    const next = [...messages,{role:'user',content:value.trim()}]
+    setMessages(next); setQuestion(''); setBusy(true); setError('')
+    try {
+      const response = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:next.slice(-10)})})
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Assistant unavailable')
+      setMessages(current=>[...current,{role:'assistant',content:data.reply}])
+    } catch(e) { setError(e.message || 'Please try again.') }
+    finally { setBusy(false) }
+  }
+
+  const intro = (n,label,title,desc) => <div className="mb-14 grid gap-6 md:grid-cols-[.55fr_1.45fr]"><p className={'text-[10px] font-semibold uppercase tracking-widest '+muted}>{n} / {label}</p><div><h1 className="font-display text-5xl font-semibold leading-none tracking-[-.07em] sm:text-7xl">{title}</h1>{desc && <p className={'mt-6 max-w-2xl text-sm leading-7 '+muted}>{desc}</p>}</div></div>
+
+  const home = <div className="space-y-24">
+    <section className="grid min-h-[68vh] items-center gap-12 lg:grid-cols-[1.2fr_.8fr]">
+      <div><p className={'mb-6 text-[10px] font-semibold uppercase tracking-[.22em] '+muted}>Java Full Stack Developer · AI & Data Science</p><h1 className="font-display text-[clamp(4.5rem,12vw,10rem)] font-semibold leading-[.78] tracking-[-.1em]">THIJOL<br/><span className={muted}>MERI. M</span></h1><p className={'mt-9 max-w-lg text-sm leading-7 '+muted}>Creating ideas. Engineering the future. I build thoughtful software experiences across full-stack development and applied AI.</p><div className="mt-9 flex flex-wrap gap-3"><a className={button} href="#projects">Explore projects ↗</a><a className={button} href="#contact">Work with me</a></div></div>
+      <div className="mx-auto w-full max-w-[390px] lg:ml-auto"><div className={'relative border p-3 '+line}><span className="absolute -left-2 -top-2 h-8 w-8 border-l-2 border-t-2 border-current"/><span className="absolute -right-2 -top-2 h-8 w-8 border-r-2 border-t-2 border-current"/><span className="absolute -bottom-2 -left-2 h-8 w-8 border-b-2 border-l-2 border-current"/><span className="absolute -bottom-2 -right-2 h-8 w-8 border-b-2 border-r-2 border-current"/><img src="/images/profile.jpg" alt="Thijol Meri M" className="aspect-square w-full object-cover grayscale"/><p className={'mt-3 text-[9px] uppercase tracking-widest '+muted}>Portrait / Thijol Meri M</p></div></div>
+    </section>
+    <section className="grid gap-8 bg-[#171717] p-8 text-white dark:bg-[#f4f4ef] dark:text-black sm:p-12 md:grid-cols-2"><p className="text-[10px] uppercase tracking-widest opacity-60">A little about my approach</p><div><h2 className="font-display text-3xl font-semibold tracking-tight">Mind for innovation. A passion for development.</h2><p className="mt-5 text-sm leading-7 opacity-70">B.Tech (Hons.) Artificial Intelligence & Data Science student with a focus on Java, Spring Boot, React.js, REST APIs and MySQL, alongside an academic foundation in AI.</p><a href="#about" className="mt-7 inline-block text-[10px] uppercase underline underline-offset-4">More about me ↗</a></div></section>
+    <section><div className="mb-8 flex items-end justify-between"><div><p className={'text-[10px] uppercase tracking-widest '+muted}>Selected work</p><h2 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-6xl">A few things I’ve built.</h2></div><a href="#projects" className={'text-[10px] uppercase tracking-widest '+muted}>All projects ↗</a></div><div className="grid gap-4 md:grid-cols-2">{projects.slice(0,4).map((p,i)=><ProjectCard key={p.name} p={p} i={i}/>)}</div></section>
+  </div>
+
+  let content
+  if(page==='home') content=home
+  else if(page==='about') content=<>{intro('01','About me',<>Curious by nature.<br/>Building through practice.</>,'Final-year B.Tech (Hons.) Artificial Intelligence & Data Science student at Arunachala College of Engineering for Women, Anna University. Expected graduation: 2027. CGPA: 8.78/10. Primary career direction: Java Full Stack Development.') }<div className="grid gap-8 md:grid-cols-3">{[['8.78/10','Current CGPA'],['2027','Expected graduation'],['AI & DS','Degree']].map(([v,l])=><div key={l} className={'border-t pt-5 '+line}><p className="font-display text-4xl font-semibold">{v}</p><p className={'mt-2 text-[10px] uppercase tracking-widest '+muted}>{l}</p></div>)}</div><div className="mt-14 grid gap-8 border-t border-black/15 pt-8 dark:border-white/15 md:grid-cols-2"><div><h2 className="font-display text-2xl font-semibold">What drives me</h2><p className={'mt-4 text-sm leading-7 '+muted}>I enjoy taking ideas from concept to working applications—understanding a problem, designing the flow, implementing features and refining the experience.</p></div><div><h2 className="font-display text-2xl font-semibold">Career direction</h2><p className={'mt-4 text-sm leading-7 '+muted}>Seeking entry-level Java Full Stack and software engineering opportunities, with interest in AI-enabled products.</p></div></div></>
+  else if(page==='projects') content=<>{intro('02','Selected work',<>Projects built<br/>with curiosity.</>,'A collection of software, AI, climate-tech, learning and innovation projects. Follow the repository links to explore available source code.')}<div className="grid gap-4 md:grid-cols-2">{projects.map((p,i)=><ProjectCard key={p.name} p={p} i={i}/>)}</div></>
+  else if(page==='experience') content=<>{intro('03','Experience',<>Learning by<br/>doing the work.</>,'Internship and training experiences that helped build practical foundations in software development, data science and analytics.')}<div className="space-y-8">{experience.map(([year,company,role,desc])=><article key={company} className={'grid gap-4 border-t pt-6 '+line+' md:grid-cols-[100px_1fr_1fr]'}><span className={'text-sm '+muted}>{year}</span><div><h2 className="font-display text-2xl font-semibold">{company}</h2><p className={'mt-2 text-[10px] uppercase tracking-widest '+muted}>{role}</p></div><p className={'text-sm leading-7 '+muted}>{desc}</p></article>)}</div><div className={'mt-16 border p-6 '+line}><p className="text-[10px] uppercase tracking-widest">Professional practice</p><p className="mt-4 text-sm leading-7">Postman API testing · Manual / functional testing · Git and GitHub · Agile fundamentals. No professional cloud or containerization experience is claimed.</p></div></>
+  else if(page==='skills') content=<>{intro('04','Technical skills',<>Tools I use.<br/>Concepts I apply.</>,'A practical skills overview, grounded in technologies and concepts studied or used in projects and training.')}<div className="grid gap-10 md:grid-cols-2">{Object.entries(skillGroups).map(([group,items])=><div key={group} className={'border-t pt-5 '+line}><h2 className={'text-[10px] font-semibold uppercase tracking-widest '+muted}>{group}</h2><div className="mt-5 flex flex-wrap gap-2">{items.map(s=><span key={s} className={'border px-4 py-3 text-sm '+line}>{s}</span>)}</div></div>)}</div></>
+  else if(page==='recognition') content=<>{intro('05','Recognition & research',<>Ideas, research<br/>and recognition.</>,'Patent applications, publications, project showcases and competition experiences.')}<div className="grid gap-10 md:grid-cols-3">{[['Patent / innovation work',['HealthMate — application 202441083013, filed 30 October 2024','AquaCom — application 202541037934, filed 9 May 2025','Perceiva — smart walking stick concept']],['Publications',['Biodegradable Smart Packaging','AI-Based Student Digital Twin']],['Awards & showcases',['WITS Hackathon Winner — 2025','Thiran 2K25 Pitch Fest Winner','Pitch-A-Model Winner — SYNERGY 2K25','AXELYRA V2.5 — First Prize','MEGNAZ 2K26 Paper Presentation & Project Expo','AVENORA 2K24 Presentation']]].map(([title,items])=><div key={title} className={'border-t pt-5 '+line}><h2 className="font-display text-2xl font-semibold">{title}</h2><ul className="mt-6 space-y-4">{items.map(item=><li key={item} className={'text-sm leading-7 '+muted}>{item}</li>)}</ul></div>)}</div><p className={'mt-10 text-xs leading-6 '+muted}>Patent and publication details are summarized for portfolio display. Full document links can be added when available.</p></>
+  else content=<>{intro('06','Contact',<>Let’s build<br/>something meaningful.</>,'Interested in entry-level software engineering opportunities, Java Full Stack roles, internships and collaborations. I’d love to hear from you.')}<div className={'grid gap-8 border-t pt-8 '+line+' md:grid-cols-2'}><div><p className={'text-[10px] uppercase tracking-widest '+muted}>Email</p><a className="mt-3 inline-block text-xl underline underline-offset-4" href="mailto:mthijolsheril@gmail.com">mthijolsheril@gmail.com ↗</a></div><div><p className={'text-[10px] uppercase tracking-widest '+muted}>Find me online</p><div className="mt-3 flex gap-5 text-sm"><a href="https://github.com/chalkydrop" target="_blank" rel="noreferrer" className="underline">GitHub ↗</a><a href="https://www.linkedin.com/in/thijol-meri-m-26142630a" target="_blank" rel="noreferrer" className="underline">LinkedIn ↗</a></div></div></div></>
+
+  return <main className="min-h-screen bg-[#f2f2ee] text-[#111] transition-colors dark:bg-[#171717] dark:text-[#f4f4ef]">
+    <aside className={'fixed inset-y-0 left-0 z-30 hidden w-[245px] flex-col justify-between border-r p-8 dark:border-white/15 lg:flex '+line}><div><a href="#home" className="font-display text-3xl font-bold tracking-tight">TM.</a><p className={'mt-2 text-[9px] uppercase tracking-widest '+muted}>Personal portfolio</p></div><nav className="space-y-6">{pages.map(([id,label,num])=><a key={id} href={'#'+id} className={'flex justify-between text-[10px] font-semibold uppercase tracking-widest '+(page===id?'opacity-100':'opacity-45 hover:opacity-100')}><span>{label}</span><span>{num}</span></a>)}</nav><div className="space-y-4"><button onClick={()=>setDark(v=>!v)} className={'border px-4 py-2 text-[9px] uppercase tracking-widest '+line}>{dark?'Light mode':'Dark mode'}</button><p className={'text-[9px] uppercase tracking-widest '+muted}>Chennai · India</p><a href="https://github.com/chalkydrop" target="_blank" rel="noreferrer" className={'block text-[9px] uppercase tracking-widest '+muted}>GitHub ↗</a></div></aside>
+    <header className={'sticky top-0 z-30 flex items-center justify-between border-b bg-[#f2f2ee]/90 px-5 py-4 backdrop-blur dark:bg-[#171717]/90 lg:hidden '+line}><a href="#home" className="font-display text-2xl font-bold">TM.</a><div className="flex gap-4"><button onClick={()=>setDark(v=>!v)}>{dark?'☼':'◐'}</button><button onClick={()=>setMenu(v=>!v)} className="text-[10px] uppercase tracking-widest">{menu?'Close':'Menu'}</button></div></header>
+    {menu&&<nav className={'fixed inset-x-0 top-14 z-20 border-b bg-white p-6 dark:bg-[#202020] lg:hidden '+line}>{pages.map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)} className="block py-3 text-xs uppercase tracking-widest">{label}</a>)}</nav>}
+    <div className="mx-auto max-w-[1600px] px-6 pb-8 pt-8 sm:px-10 lg:ml-[245px] lg:px-16 lg:pt-12"><div className={'mb-12 flex justify-between border-b pb-4 text-[9px] uppercase tracking-widest '+line}><span>Thijol Meri M / Portfolio</span><span className={muted}>{pages.find(p=>p[0]===page)?.[1]||'Home'} · 2026</span></div><div key={page} className="page-enter min-h-[65vh]">{content}</div><footer className={'mt-24 flex justify-between gap-3 border-t pt-5 text-[9px] uppercase tracking-widest '+line}><span>© {new Date().getFullYear()} Thijol Meri M</span><span>Built with React + Vite</span></footer></div>
+    <button onClick={()=>setChat(v=>!v)} className="fixed bottom-6 right-6 z-40 rounded-full bg-[#171717] px-5 py-4 text-[10px] font-semibold uppercase tracking-widest text-white shadow-2xl dark:bg-white dark:text-black">✳ Ask my AI</button>
+    {chat&&<section className={'fixed bottom-24 right-4 z-50 flex h-[min(600px,72vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden border bg-white shadow-2xl dark:bg-[#202020] '+line}><div className="flex justify-between bg-[#171717] p-4 text-white dark:bg-white dark:text-black"><div><p className="text-xs font-semibold">Thijol’s Portfolio Assistant</p><p className="mt-1 text-[9px] opacity-60">Ask about skills, work and projects</p></div><button onClick={()=>setChat(false)}>✕</button></div><div className="flex-1 space-y-3 overflow-y-auto p-4">{messages.map((m,i)=><div key={i} className={'max-w-[90%] whitespace-pre-wrap rounded-xl p-3 text-xs leading-6 '+(m.role==='user'?'ml-auto bg-black text-white dark:bg-white dark:text-black':'bg-black/5 dark:bg-white/10')}>{m.content}</div>)}{busy&&<p className="text-xs text-zinc-500">Thinking…</p>}{error&&<p className="text-xs text-red-500">{error}</p>}</div><div className="border-t border-black/10 p-3 dark:border-white/10"><div className="mb-3 flex flex-wrap gap-2">{['What are her strongest skills?','Tell me about DocuMind AI','What roles is she seeking?'].map(q=><button key={q} onClick={()=>ask(q)} className="rounded-full border border-black/15 px-2 py-1 text-[9px] dark:border-white/15">{q}</button>)}</div><form onSubmit={e=>{e.preventDefault();ask()}} className="flex gap-2"><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about Thijol…" className="min-w-0 flex-1 border border-black/15 bg-transparent px-3 py-2 text-xs outline-none dark:border-white/15"/><button disabled={busy||!question.trim()} className="bg-black px-4 text-xs text-white disabled:opacity-40 dark:bg-white dark:text-black">Send</button></form></div></section>}
+  </main>
 }
-
 export default App
