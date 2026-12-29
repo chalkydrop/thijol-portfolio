@@ -10,7 +10,6 @@ const projects = [
   { name:'RoutineDNA', category:'Productivity', desc:'Personal routine and habit-related project.', stack:'Web Development', repo:'https://github.com/chalkydrop/RoutineDNA', status:'Repository' },
   { name:'Career Insight', category:'Java / Full Stack', desc:'Student career-guidance platform recommending paths from student profiles. Contribution: backend user management, recommendations and database operations.', stack:'Java · MySQL', repo:'', status:'Academic project' },
   { name:'CodeClash', category:'Learning / Full Stack', desc:'Gamified programming-learning platform in development, linking curriculum progress with village upgrades and real-time features.', stack:'Java · Spring Boot · React · PostgreSQL · WebSockets · Redis', repo:'', status:'In development' },
-  { name:'Global Climate Clock', category:'Climate Tech', desc:'Animated dashboard concept presenting climate indicators in an accessible clock-style interface.', stack:'Dashboard · Data Visualization', repo:'', status:'Project work' },
   { name:'AquaShade', category:'Computer Vision / Underwater Communication', desc:'Computer-vision-based underwater communication concept that uses YOLO to detect visual marker regions and OpenCV with ArUco markers to decode camera-captured messages, helping divers exchange visual signals underwater.', stack:'Python · Computer Vision · YOLO · OpenCV · ArUco Markers', repo:'', status:'Competition project' }
 ]
 
